@@ -18,6 +18,33 @@
     return paginas[url];
   }
 
+  // curva de retenção (desenho técnico, sem imagem): sem revisão a lembrança cai rápido; cada revisão no dia em que
+  // ela chegaria a 90% a devolve ao topo, e o intervalo cresce. Fórmula do FSRS: R = (1 + t / 9S)^-1, com R(S) = 0,9.
+  function curvaRetencao() {
+    const T = [0, 1, 3, 7, 16, 30];
+    const X = (t) => 38 + 192 * Math.sqrt(t / 30), Y = (r) => 16 + ((1 - r) / 0.4) * 110, R = (t, s) => 1 / (1 + t / (9 * s));
+    const f = (v) => v.toFixed(1);
+    let com = "", sem = "", pts = "", marcas = "";
+    for (let k = 0; k < T.length - 1; k++) {
+      const s = T[k + 1] - T[k];
+      for (let j = 0; j <= 14; j++) { const t = T[k] + (s * j) / 14; com += `${k || j ? "L" : "M"}${f(X(t))} ${f(Y(R(t - T[k], s)))}`; }
+    }
+    for (let j = 0; j <= 24; j++) { const t = (6 * j) / 24; sem += `${j ? "L" : "M"}${f(X(t))} ${f(Y(R(t, 1)))}`; }
+    T.slice(1).forEach((t, k) => {
+      const x = f(X(t));
+      marcas += `<path class="pl-eixo" d="M${x} 126v4"/><text class="pl-t" x="${x}" y="140" text-anchor="middle">${t}</text>`;
+      if (k < T.length - 2) pts += `<rect class="pl-pt" x="${f(X(t) - 2.5)}" y="${f(Y(1) - 2.5)}" width="5" height="5" rx="1"/>`;
+    });
+    return `<figure class="planta-figura dom-art-revisar" role="img" aria-label="Curva de retenção: sem revisão a lembrança cai abaixo de 60% em 6 dias; revisando nos dias 1, 3, 7 e 16 ela fica acima de 90%.">
+      <svg class="planta-svg" viewBox="0 0 240 160" aria-hidden="true">
+        <path class="pl-eixo" d="M38 12V126H232"/>
+        <path class="pl-c" d="M38 ${f(Y(0.9))}H232"/>
+        <text class="pl-t" x="33" y="19" text-anchor="end">100%</text><text class="pl-t" x="33" y="${f(Y(0.9) + 3)}" text-anchor="end">90%</text><text class="pl-t" x="33" y="129" text-anchor="end">60%</text>
+        ${marcas}<text class="pl-t" x="232" y="153" text-anchor="end">DIAS</text>
+        <path class="pl-curva-sem" d="${sem}"/><text class="pl-t" x="${f(X(1.6))}" y="${f(Y(0.7))}">sem revisão</text>
+        <path class="pl-curva" pathLength="100" d="${com}"/>${pts}<text class="pl-t pl-ta" x="${f(X(9))}" y="${f(Y(0.86))}">com revisão</text>
+      </svg></figure>`;
+  }
   // calibragem: quando você diz "Certeza", acerta quanto? (os Certo ou Errado com confiança, em dominio:ce:v1)
   function calibragem() {
     const ce = Object.values(M.ls.ler("dominio:ce:v1", {}));
@@ -50,9 +77,7 @@
           <p class="r-origem">${vencem.length ? `Hoje vencem ${plural(vencem.length, "item", "itens")}, intercalando as matérias.` : erros.length ? `Nada vence hoje${proxima ? ` (a próxima revisão é em ${dataBR(proxima.proxima)})` : ""}. Dá para treinar os exercícios que você mais errou.` : "Nada para revisar ainda. Quando você errar um exercício numa lição, ele aparece aqui no dia seguinte."}</p>
           <div class="r-acoes">${acao}${secundaria}</div>
         </div>
-        <figure class="dom-art dom-art-revisar">
-          <img src="../imagens/revisao-memoria.webp" alt="Radar técnico de revisão espaçada com curva de retenção iluminada" decoding="async">
-        </figure>
+        ${curvaRetencao()}
       </div>
       <div class="r-painel">
         <h2>Sua memória</h2>

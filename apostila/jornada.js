@@ -131,6 +131,31 @@
   const pesoDe = (cod) => MODULO[cod].mod.peso || 0;
   const pesoFeito = (m) => m.modulos.reduce((a, mod) => a + (estadoDe(mod.codigo) === "dominado" ? mod.peso || 0 : 0), 0);
   const formacao = () => Math.min(100, MATERIAS.reduce((a, m) => a + pesoFeito(m), 0));
+  // placa da formação: cada matéria é um pad, ligado ao seguinte na ordem do mapa; acende com o progresso real.
+  // Linguagem de desenho técnico (linha fina, cota tracejada, carimbo), igual aos desenhos de motivos.js.
+  function placaFormacao(aqui) {
+    const n = MATERIAS.length, cols = 4, x0 = 46, dx = 76, y0 = 40, dy = 46;
+    const pos = (i) => { const r = Math.floor(i / cols), c = r % 2 ? cols - 1 - (i % cols) : i % cols; return [x0 + c * dx, y0 + r * dy]; };
+    const est = MATERIAS.map((m) => { const d = dominados(m); return d === m.modulos.length ? "feita" : m === aqui ? "atual" : d ? "iniciada" : "futura"; });
+    const feitas = est.filter((e) => e === "feita").length;
+    let trilhas = "", pads = "";
+    for (let i = 1; i < n; i++) {
+      const [ax, ay] = pos(i - 1), [bx, by] = pos(i);
+      trilhas += `<path class="pl-trilha${est[i - 1] === "feita" ? " acesa" : ""}" d="M${ax} ${ay}${ay === by ? `H${bx}` : `V${by}`}"/>`;
+    }
+    MATERIAS.forEach((m, i) => {
+      const [x, y] = pos(i), e = est[i];
+      pads += `<g class="pl-pad ${e}"><rect x="${x - 11}" y="${y - 11}" width="22" height="22" rx="4"/>${e === "feita" ? `<path class="pl-visto" d="M${x - 5} ${y}l3.5 3.5 6.5-7"/>` : ""}${e === "atual" ? `<rect class="pl-anel" x="${x - 16}" y="${y - 16}" width="32" height="32" rx="7"/>` : ""}<text class="pl-t${e === "atual" ? " pl-ta" : ""}" x="${x}" y="${y + 24}" text-anchor="middle">${esc(m.sigla)}</text></g>`;
+    });
+    const fim = y0 + Math.ceil(n / cols - 1) * dy + 40;
+    return `<figure class="planta-figura dom-art-mapa" role="img" aria-label="Placa da formação: ${feitas} de ${n} matérias concluídas. Matéria atual: ${esc(aqui.nome)}.">
+      <svg class="planta-svg" viewBox="0 0 320 ${fim + 30}" aria-hidden="true">
+        <text class="pl-t" x="35" y="13">${n} MATÉRIAS EM ORDEM</text><path class="pl-c" d="M142 10H285M285 6v8"/>
+        ${trilhas}${pads}
+        <rect class="pl-carimbo" x="190" y="${fim}" width="120" height="24" rx="2"/><path class="pl-c" d="M190 ${fim + 12}H310"/>
+        <text class="pl-t" x="196" y="${fim + 9}">PLACA · FORMAÇÃO</text><text class="pl-t pl-ta" x="196" y="${fim + 21}">${String(feitas).padStart(2, "0")}/${n} ACESAS</text>
+      </svg></figure>`;
+  }
   const pct = (x, casas) => { const c = casas != null ? casas : x > 0 && x < 10 ? 1 : 0; return x.toLocaleString("pt-BR", { minimumFractionDigits: c, maximumFractionDigits: c }) + "%"; };
   const nivelDe = (xp) => ({ n: Math.floor(xp / 100) + 1, resto: xp % 100 });
   function ofensiva() {
@@ -307,9 +332,7 @@
           <h1>Do raciocínio lógico ao aprendizado de máquina</h1>
           <div class="mapa-acoes"><a class="btn btn-3d btn-grande" href="${urlAula(prox.codigo, pa && estadoDe(prox.codigo) !== "dominado" ? pa.c : null)}" style="${coresDe(aqui.sigla)}" data-principal>${ic("play-bold")}<span>Continuar: ${esc(prox.nome)}<small>${esc(aqui.nome)} · módulo ${MODULO[prox.codigo].indice + 1} de ${aqui.modulos.length}</small></span></a></div>
         </div>
-        <figure class="dom-art dom-art-mapa">
-          <img src="imagens/hero-formacao.webp" alt="Placa de circuito isométrica representando a trilha da formação em ciência de dados" decoding="async">
-        </figure>
+        ${placaFormacao(aqui)}
         <div class="mapa-formacao"><div><b>${pct(formacao())}</b><span>da formação de cientista de dados · ${total} de ${TOTAL} módulos</span></div><span class="barra-fina" aria-hidden="true"><i style="width:${formacao()}%"></i></span><button type="button" class="link-pesos" data-pesos>Como os pesos são contados</button></div>
         ${nRevisao ? cartao("licoes/REVISAR.html?modo=hoje", "brain-duotone", `Revisão de hoje: ${nRevisao} ${nRevisao === 1 ? "item" : "itens"}`, "o que você errou volta quando estiver perto de ser esquecido") : ""}
       </section>
@@ -412,8 +435,8 @@
           <ol class="ini-pilares"><li>O mapa com as ${MATERIAS.length} matérias, na ordem em que uma prepara a outra</li><li>Lições de 5 minutos, com exercício corrigido na hora</li><li>O laboratório: um banco de dados que você constrói e apresenta</li></ol>
           <button type="button" class="btn btn-3d b-prog ini-botao" data-ini-tutorial style="--p:0" data-passo="7 paradas">Começar o tutorial</button>
           <a class="ini-pular" href="licoes/INICIO.html" data-pular-tutorial>Pular e ir direto para a primeira lição</a></div>`
-      : `<div class="ini-acao"><div class="ini-cartao-grid"><div class="ini-cartao-corpo"><p class="ini-meta">${esc(aqui.nome)} · módulo ${MODULO[prox.codigo].indice + 1} de ${aqui.modulos.length} · vale ${pct(pesoDe(prox.codigo), 2)} da formação</p><h1 class="ini-titulo">${esc(prox.nome)}</h1>
-          <a class="btn btn-3d b-prog ini-botao" href="${urlAula(prox.codigo, pa ? cAt : null)}" style="--p:${cAt / nConc}" data-passo="conceito ${cAt + 1} de ${nConc}">${pa ? "Continuar" : "Começar"}</a></div><figure class="dom-art ini-cartao-arte"><img src="imagens/hero-formacao.webp" alt="Placa de circuito isométrica que acende conforme você avança" decoding="async"></figure></div></div>`;
+      : `<div class="ini-acao"><p class="ini-meta">${esc(aqui.nome)} · módulo ${MODULO[prox.codigo].indice + 1} de ${aqui.modulos.length} · vale ${pct(pesoDe(prox.codigo), 2)} da formação</p><h1 class="ini-titulo">${esc(prox.nome)}</h1>
+          <a class="btn btn-3d b-prog ini-botao" href="${urlAula(prox.codigo, pa ? cAt : null)}" style="--p:${cAt / nConc}" data-passo="conceito ${cAt + 1} de ${nConc}">${pa ? "Continuar" : "Começar"}</a></div>`;
     const atalho = (href, icone, titulo, sub, num) => `<a class="ini-atalho" href="${href}"><span class="ini-ic">${ic(icone)}</span><b>${titulo}</b><small>${sub}</small><span class="ini-num">${num}</span></a>`;
     const terceiro = primeira
       ? atalho("licoes/INICIO.html", "sparkle-duotone", "Comece por aqui", "a lista de aprovados", "5 passos")
@@ -916,9 +939,7 @@
           <circle class="pc-v-pad" cx="248" cy="74" r="4" style="--d:410ms"/>
           <circle class="pc-v-pad" cx="254" cy="120" r="4" style="--d:470ms"/>
         </svg>
-        <figure class="vitoria-medalhao">
-          <img src="imagens/emblema-vitoria.webp" alt="${fimMateria ? "Emblema luminoso de matéria concluída" : "Emblema luminoso de módulo dominado"}" decoding="async">
-        </figure>
+        ${mascote(fimMateria ? "uau" : "feliz", "", "concluir")}
       </div>
       <h2>${fimMateria ? "Matéria concluída!" : "Módulo dominado!"}</h2>
       <span class="ganho-xp">${ic("lightning-duotone")}<span>+<span data-xp>0</span> XP</span></span>

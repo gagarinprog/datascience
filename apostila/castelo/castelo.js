@@ -272,7 +272,32 @@
     const st = estadoMod(s), aberto = liberada(s) || salaCompleta(s);
     d.innerHTML = `<span class="cd-olho">Selecionado no mapa</span><b>${String(indice(s) + 1).padStart(2, "0")} · ${esc(s.nome)}</b><span class="cd-suave">${esc(s.conceito)} · ${st === "ligado" ? "ligado" : st === "atual" ? "em andamento" : aberto ? "aberto" : "abre depois dos anteriores"}</span>${aberto ? `<a class="lab-link" href="#${s.id}">${salaCompleta(s) ? "Rever o módulo" : "Abrir o módulo"}</a>` : ""}`;
   }
-  function pintarCentro(novo) { desenharMapa(novo); pintarPainel(!!novo); }
+  function pintarCentro(novo) { desenharMapa(novo); pintarPainel(!!novo); pintarCabArte(); }
+  // elevação frontal do rack no cabeçalho: uma coluna por zona, um slot por módulo, LED aceso quando o módulo está ligado
+  // (desenho técnico como o da planta do salão, sem imagem; acompanha o tema e o progresso)
+  function pintarCabArte() {
+    const el = document.getElementById("cd-cab-arte");
+    if (!el) return;
+    const nb = C.blocos.length, colW = 50, gap = 8, larg = nb * colW + (nb - 1) * gap, x0 = (320 - larg) / 2, y0 = 36, uh = 16;
+    const porZona = (b) => C.salas.filter((s) => s.bloco === b.id);
+    const maxS = Math.max(...C.blocos.map((b) => porZona(b).length)), alt = maxS * uh + 8, base = y0 + alt;
+    const feitas = C.salas.filter(salaCompleta).length;
+    let g = `<path class="pl-l" d="M${x0 - 10} ${y0 - 22}V${base + 8}M${x0 + larg + 10} ${y0 - 22}V${base + 8}"/><path class="pl-c" d="M${x0 - 14} ${y0 - 22}V${base + 8}M${x0 + larg + 14} ${y0 - 22}V${base + 8}"/>`;
+    C.blocos.forEach((b, zi) => {
+      const x = x0 + zi * (colW + gap);
+      g += `<text class="pl-t" x="${x + colW / 2}" y="${y0 - 8}" text-anchor="middle">ZONA ${esc(b.id)}</text><rect class="pl-l" x="${x}" y="${y0}" width="${colW}" height="${alt}" rx="3"/>`;
+      porZona(b).forEach((s, k) => {
+        const y = y0 + 4 + k * uh, n = String(C.salas.indexOf(s) + 1).padStart(2, "0");
+        g += `<rect class="pl-slot" x="${x + 4}" y="${y}" width="${colW - 8}" height="${uh - 4}" rx="2"/><rect class="pl-led${salaCompleta(s) ? " on" : ""}" x="${x + 8}" y="${y + 4}" width="7" height="4" rx="1"/><text class="pl-t" x="${x + colW - 8}" y="${y + 9}" text-anchor="end">${n}</text>`;
+      });
+    });
+    const cota = base + 24;
+    g += `<path class="pl-c" d="M${x0} ${cota}H${x0 + larg}M${x0} ${cota - 4}v8M${x0 + larg} ${cota - 4}v8"/><text class="pl-t" x="160" y="${cota + 14}" text-anchor="middle">${nb} ZONAS · ${C.salas.length} MÓDULOS</text>`;
+    const cy = cota + 24;
+    g += `<rect class="pl-carimbo" x="186" y="${cy}" width="124" height="24" rx="2"/><path class="pl-c" d="M186 ${cy + 12}H310"/><text class="pl-t" x="192" y="${cy + 9}">RACK · CENTRO DE DADOS</text><text class="pl-t pl-ta" x="192" y="${cy + 21}">${String(feitas).padStart(2, "0")}/${C.salas.length} LIGADOS</text>`;
+    el.innerHTML = `<svg class="planta-svg" viewBox="0 0 320 ${cy + 30}" aria-hidden="true">${g}</svg>`;
+    el.setAttribute("aria-label", `Rack do centro de dados: ${feitas} de ${C.salas.length} módulos ligados`);
+  }
 
   // ---------- componentes ----------
   function tabelaHTML(r, limite) {

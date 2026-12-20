@@ -317,64 +317,47 @@
   :root .exercicio .ache-codigo li.nao .ache-linha { animation: none !important; }
 }
 
-/* ---------- Imagens Gemini: molduras de estúdio e cena técnica ---------- */
-.guia-foto-estudio {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 18%;
-}
-.mascote.retrato:has(.guia-foto-estudio),
-.guia-mini:has(.guia-foto-estudio),
-.g-foto:has(.guia-foto-estudio),
-.g-mini:has(.guia-foto-estudio),
-.lab-tutor-rosto:has(.guia-foto-estudio) {
-  background: #0e1a2e;
-  border-color: color-mix(in srgb, var(--cv, #38e1ff) 42%, var(--linha-forte));
-}
-.ini-rosto.mascote.retrato:has(.guia-foto-estudio) {
-  aspect-ratio: 1 / 1;
-  width: clamp(148px, 18vw, 184px);
-  border-radius: 20px;
-  transform: none;
-  border-width: 1.5px;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 18px 42px -20px rgb(56 225 255 / 0.42);
-}
-.ini-rosto.mascote.retrato:has(.guia-foto-estudio)[data-mov] { animation: pc-sobe 320ms var(--ease-entrada, ease-out) both; }
-[data-expr="feliz"] .guia-foto-estudio { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--certo) 85%, transparent); }
-[data-expr="pensa"] .guia-foto-estudio { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--aviso) 85%, transparent); }
-[data-expr="uau"] .guia-foto-estudio { box-shadow: inset 0 0 0 2px rgb(56 225 255 / 0.85); }
-
-.dom-art {
+/* ---------- Desenhos técnicos da interface (27/11/2026) ----------
+   Referência: desenho técnico de engenharia e serigrafia de placa (linha fina de espessura constante, cota tracejada,
+   carimbo com revisão), a mesma linguagem de motivos.js e da planta do salão. Sem imagem gerada, sem brilho, sem
+   gradiente: tudo usa as variáveis do tema (funciona nos cinco temas) e acende com o progresso real. */
+.planta-figura {
   margin: 0;
-  position: relative;
-  border-radius: var(--raio-md, 12px);
-  overflow: hidden;
-  background: #0e1a2e;
-  border: 1px solid color-mix(in srgb, var(--cv, var(--azul-cv, #6aa3ff)) 34%, var(--linha));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 16px 36px -22px rgb(56 225 255 / 0.3);
+  border-radius: var(--raio-md, 10px);
+  border: 1px solid var(--linha);
+  background-color: var(--folha-2);
+  background-image: linear-gradient(to right, color-mix(in srgb, var(--linha) 45%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--linha) 45%, transparent) 1px, transparent 1px);
+  background-size: 16px 16px;
+  padding: 10px 12px;
 }
-.dom-art::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  box-shadow: inset 0 0 24px 2px rgb(8 17 31 / 0.55);
-  border-radius: inherit;
+.planta-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.planta-svg .pl-l { fill: none; stroke: var(--linha-hover); stroke-width: 1.25; }
+.planta-svg .pl-c { fill: none; stroke: var(--linha-forte); stroke-width: 1; stroke-dasharray: 3 3; }
+.planta-svg .pl-t { fill: var(--texto-2); font: 600 8px/1 var(--f-codigo); letter-spacing: 0.04em; }
+.planta-svg .pl-ta { fill: var(--tinta, var(--azul-cv)); }
+.planta-svg .pl-carimbo { fill: var(--folha); stroke: var(--linha-forte); stroke-width: 1; }
+.planta-svg .pl-trilha { fill: none; stroke: var(--linha-forte); stroke-width: 2; stroke-linecap: round; }
+.planta-svg .pl-trilha.acesa { stroke: var(--tinta, var(--azul-cv)); }
+.planta-svg .pl-pad > rect:first-child { fill: var(--folha); stroke: var(--linha-forte); stroke-width: 1.25; }
+.planta-svg .pl-pad.iniciada > rect:first-child { stroke: var(--tinta, var(--azul-cv)); fill: var(--tinta-suave, var(--folha)); }
+.planta-svg .pl-pad.feita > rect:first-child { fill: var(--tinta, var(--azul-cv)); stroke: var(--tinta, var(--azul-cv)); }
+.planta-svg .pl-pad.atual > rect:first-child { stroke: var(--tinta, var(--azul-cv)); stroke-width: 1.75; }
+.planta-svg .pl-visto { fill: none; stroke: var(--folha); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.planta-svg .pl-anel { fill: none; stroke: var(--tinta, var(--azul-cv)); stroke-width: 1; stroke-dasharray: 4 3; }
+.planta-svg .pl-slot { fill: var(--folha); stroke: var(--linha); stroke-width: 1; }
+.planta-svg .pl-led { fill: var(--linha-forte); }
+.planta-svg .pl-led.on { fill: var(--certo); }
+.planta-svg .pl-eixo { fill: none; stroke: var(--linha-forte); stroke-width: 1; }
+.planta-svg .pl-curva { fill: none; stroke: var(--tinta, var(--azul-cv)); stroke-width: 2; stroke-linejoin: round; }
+.planta-svg .pl-curva-sem { fill: none; stroke: var(--texto-2); stroke-width: 1.25; stroke-dasharray: 3 3; }
+.planta-svg .pl-pt { fill: var(--tinta, var(--azul-cv)); }
+@keyframes pl-marcha { to { stroke-dashoffset: -14; } }
+@media (prefers-reduced-motion: no-preference) {
+  .planta-svg .pl-anel { animation: pl-marcha 1.4s linear infinite; }
+  .planta-svg .pl-curva { stroke-dasharray: 100; animation: pc-trilha-desenha 900ms var(--ease-entrada, ease-out) 120ms both; }
 }
-.dom-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-/* Card principal do Início com arte técnica à direita no desktop */
-.ini-cartao-grid { display: grid; gap: 14px; align-items: center; }
-.ini-cartao-corpo { display: grid; gap: 10px; min-width: 0; }
-.ini-cartao-arte { display: none; aspect-ratio: 4 / 3; max-width: 210px; width: 100%; justify-self: end; }
-@media (min-width: 960px) {
-  .ini-cartao-grid { grid-template-columns: minmax(0, 1fr) 196px; gap: 18px; }
-  .ini-cartao-arte { display: block; }
-}
-
-/* Cabeçalho do Mapa de formação com arte lateral no desktop */
+/* Mapa: a placa da formação ao lado do título */
 .mapa-cab-principal { display: grid; gap: 12px; align-content: start; min-width: 0; }
 @media (min-width: 900px) {
   .mapa-cab.mapa-limpo.com-arte { grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.85fr); gap: 18px 28px; align-items: center; }
@@ -384,32 +367,16 @@
   .mapa-cab.mapa-limpo.com-arte .cartao,
   .mapa-cab.mapa-limpo.com-arte .metricas { grid-column: 1 / -1; }
 }
-.dom-art-mapa { aspect-ratio: 4 / 3; max-height: 230px; width: 100%; }
-@media (max-width: 899px) {
-  .dom-art-mapa { max-height: 164px; aspect-ratio: 16 / 9; }
+.dom-art-mapa { width: 100%; max-width: 360px; justify-self: center; }
+@media (max-width: 599px) {
+  .dom-art-mapa { display: none; }
 }
 
-/* Medalhão de Vitória */
-.vitoria-palco { height: 152px; }
-.vitoria-medalhao {
-  margin: 0; position: relative; z-index: 1; width: 118px; height: 118px; border-radius: 22px; overflow: hidden;
-  background: #0e1a2e;
-  border: 1.5px solid color-mix(in srgb, var(--certo) 55%, var(--linha-forte));
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--certo) 12%, transparent), 0 18px 40px -14px rgb(56 225 255 / 0.45);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .vitoria-medalhao { animation: pc-pad-acende 420ms var(--ease-impulso, ease-out) 220ms both; }
-}
-.vitoria-medalhao img { display: block; width: 100%; height: 100%; object-fit: cover; }
-
-/* Painel Revisão de hoje */
+/* Revisão de hoje: a curva de retenção ao lado da ação */
 .r-agora-palco { display: grid; gap: 16px; align-items: center; }
 .r-agora-txt { display: grid; gap: 12px; min-width: 0; }
-.dom-art-revisar { aspect-ratio: 4 / 3; width: 100%; max-width: 220px; justify-self: center; }
+.dom-art-revisar { width: 100%; max-width: 300px; justify-self: center; }
 @media (min-width: 680px) {
-  .r-agora-palco { grid-template-columns: minmax(0, 1fr) 196px; gap: 20px; }
+  .r-agora-palco { grid-template-columns: minmax(0, 1fr) 260px; gap: 20px; }
   .dom-art-revisar { justify-self: end; }
-}
-@media (max-width: 679px) {
-  .dom-art-revisar { max-width: 230px; aspect-ratio: 4 / 3; justify-self: center; }
 }
